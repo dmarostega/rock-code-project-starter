@@ -17,10 +17,10 @@ const form = useForm({ name: '', email: '', password: '', password_confirmation:
     >
       <h1 class="text-2xl font-bold">Criar conta</h1>
       <div v-for="field in ['name', 'email'] as const" :key="field">
-        <label class="mb-1 block text-sm" :for="field">{{
-          field === 'name' ? 'Nome' : 'E-mail'
-        }}</label
-        ><input
+        <label class="mb-1 block text-sm" :for="field">
+          {{ field === 'name' ? 'Nome' : 'E-mail' }}
+        </label>
+        <input
           :id="field"
           v-model="form[field]"
           :type="field === 'email' ? 'email' : 'text'"
