@@ -154,6 +154,18 @@ Use este roteiro antes de marcar o starter como base experimental v0.1 ou antes 
 2. Envie o formulário com um e-mail inválido e confirme que o feedback do campo é exibido e associado ao input.
 3. Em uma tela de desenvolvimento, valide `BaseAlert` nas quatro variantes, `EmptyState` com e sem ação e `LoadingState` com leitor de tela ou inspeção do atributo `role="status"`.
 
+### 7.2 Alerta interno opcional de cadastro público
+
+Em ambiente isolado, com SMTP de teste e sem credenciais/destinatários reais, siga [REGISTRATION_ALERTS.md](REGISTRATION_ALERTS.md):
+
+1. Com a configuração padrão, confirme cadastro/login e reset de senha funcionais, controle pausado e nenhuma pendência. Seeds/factories também não devem gerar eventos.
+2. Configure SMTP de teste, destinatário interno, `MAIL_TIMEOUT=20`, `QUEUE_CONNECTION=database` e worker consumindo a fila de `DB_QUEUE`. Habilite configuração e execute `registration-alerts enable`.
+3. Faça cadastro válido pela tela pública. Confirme redirect/autenticação, uma pendência e um e-mail com produto, “Novo cadastro”, ID e instante/fuso; sem nome/e-mail do usuário, senha, token ou links. Com Growth/GA4 desligados, o alerta continua funcionando.
+4. Tente cadastro inválido e bloqueado pela flag pública. Confirme ausência de usuário/pendência. Com destinatário inválido ou fila sync, cadastro válido continua funcionando, sem evento e com diagnóstico sem segredos.
+5. Indisponibilize o SMTP de teste: acompanhe tentativas/falha definitiva, corrija a causa e execute `recover --retry-failed`. Simule interrupção do worker/push e acompanhe reservas até vencerem (300s); recupere e confirme um evento lógico.
+6. Pause com jobs pendentes e confirme ausência de novos eventos/envios. Pare/aguarde o worker para pausa completa. Altere o destinatário de teste, reinicie com nova configuração, habilite e confirme que nada retoma até `recover` explícito. Exclua uma conta pendente e confirme cascata/job sem envio.
+7. Confira `status`, `queue:failed` e logs; não execute `queue:retry` como substituto da recuperação do módulo. Registre limitações de duplicação SMTP, supervisão, consumo da fila e reinício após deploy.
+
 ## 8. Registro final
 
 1. Registre ambiente, data, branch, commit e comandos executados.

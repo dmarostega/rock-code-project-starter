@@ -22,5 +22,6 @@
 - [ ] Revisar se `original_name` pode expor dado pessoal antes de retornar assets de mídia em APIs públicas.
 - [ ] Atualizar sitemap, robots, SEO padrão e imagem social usando a fundação de `config/app_settings.php`; inclua apenas páginas públicas indexáveis no sitemap e deixe `APP_SEO_ROBOTS_DISALLOW` vazio, salvo quando a intenção for impedir crawling de rotas específicas.
 - [ ] Configurar mail, queue, backup, logs e observabilidade.
+- [ ] Decidir se manterá o [alerta interno de cadastro](REGISTRATION_ALERTS.md). Ele nasce desligado/pausado; para adotar, aprovar destinatário interno, configurar SMTP/timeout e fila database supervisionada, validar pausa/recuperação e só então habilitar explicitamente. Não há backfill nem dependência de analytics.
 - [ ] Configurar banco isolado de testes e secrets do CI/deploy.
 - [ ] Registrar quais funcionalidades fora do core da v0.1 serão implementadas no produto derivado.
