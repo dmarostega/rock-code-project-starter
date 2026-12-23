@@ -152,7 +152,13 @@ it('does not enroll or break HTTP registration with incomplete delivery configur
     ['mail.default', 'log'],
     ['mail.mailers.smtp.timeout', 30],
     ['mail.mailers.smtp.timeout', null],
+    ['mail.mailers.smtp.timeout', '20s'],
+    ['mail.mailers.smtp.timeout', INF],
+    ['mail.mailers.smtp.timeout', NAN],
     ['mail.mailers.smtp.url', 'smtp://localhost:2525?timeout=45'],
+    ['mail.mailers.smtp.url', 'smtp://localhost:2525?timeout=20s'],
+    ['mail.mailers.smtp.url', 'smtp://localhost:2525?timeout=1e309'],
+    ['mail.mailers.smtp.url', 'smtp://localhost:2525?timeout=0.9'],
     ['mail.mailers.smtp.url', 'invalid://'],
 ]);
 
@@ -296,4 +302,30 @@ it('keeps SMTP timeout compatible with existing password-reset notifications wit
     expect($mailer->getSymfonyTransport()->messages())->toHaveCount(1);
     Mail::swap($mail);
     $this->assertDatabaseCount('registration_alerts', 0);
+});
+
+it('accepts effective numeric SMTP URL timeouts without truncation', function (string $timeout, float $expected): void {
+    config()->set('mail.mailers.smtp.url', 'smtp://localhost:2525?timeout='.$timeout);
+    expect(app(AlertConfiguration::class)->problem())->toBeNull();
+
+    $transport = (new MailManager(app()))->mailer('smtp')->getSymfonyTransport();
+    expect($transport->getStream()->getTimeout())->toBe($expected);
+})->with([
+    ['1', 1.0],
+    ['20', 20.0],
+    ['29.9', 29.9],
+]);
+
+it('defers an existing event with a malformed SMTP timeout until explicit recovery', function (): void {
+    $old = registeredAlertJob();
+    config()->set('mail.mailers.smtp.url', 'smtp://localhost:2525?timeout=20s');
+    deliverAlert($old);
+    Mail::assertNothingSent();
+    $this->assertDatabaseHas('registration_alerts', ['status' => 'pending']);
+
+    config()->set('mail.mailers.smtp.url', 'smtp://localhost:2525?timeout=20');
+    $this->artisan('registration-alerts recover')->assertSuccessful();
+    deliverAlert(Queue::pushed(SendRegistrationAlert::class)->last());
+    Mail::assertSentCount(1);
+    $this->assertDatabaseHas('registration_alerts', ['status' => 'sent']);
 });

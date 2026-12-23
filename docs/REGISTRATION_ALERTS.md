@@ -6,7 +6,7 @@ O módulo nasce desligado na configuração e pausado no banco. Não altera a cl
 
 1. Execute as migrations. A instalação padrão não exige SMTP nem worker para cadastrar usuários.
 2. Configure `REGISTRATION_ALERTS_ENABLED=true` e `REGISTRATION_ALERTS_RECIPIENT` com o endereço interno aprovado. Não há fallback para o contato público.
-3. Configure `MAIL_MAILER=smtp`, host, porta, credenciais, remetente e TLS conforme o provedor. `MAIL_TIMEOUT=20` deve estar entre 1 e 29 segundos. Reset de senha continua usando o mailer padrão; o timeout SMTP agora é explícito e compartilhado.
+3. Configure `MAIL_MAILER=smtp`, host, porta, credenciais, remetente e TLS conforme o provedor. O timeout deve ser numérico e finito, com `1 <= timeout < 30` segundos (padrão `MAIL_TIMEOUT=20`). O valor efetivo de `MAIL_URL` tem precedência; sufixos como `timeout=20s` são inválidos, e frações como `29.9` são preservadas. Reset de senha continua usando o mailer padrão; o timeout SMTP é explícito e compartilhado.
 4. Use `QUEUE_CONNECTION=database`, driver `database` e `30 < DB_QUEUE_RETRY_AFTER < 300` (padrão: 90). `sync`, `log` e `array` não são alternativas de entrega para o módulo habilitado. Falhas de configuração impedem novas pendências, sem quebrar cadastro/login; o log contém apenas um código de diagnóstico.
 5. Recrie o cache de configuração e reinicie processos conforme o deploy. Confirme worker supervisionado e conectividade SMTP em ambiente controlado antes de habilitar produção. A validação local não comprova esses serviços.
 6. Execute `php artisan registration-alerts status` e `php artisan registration-alerts enable`. Habilitar permite novos cadastros e **não** despacha pendências anteriores.

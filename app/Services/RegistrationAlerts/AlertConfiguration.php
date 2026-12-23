@@ -37,14 +37,17 @@ class AlertConfiguration
         try {
             // Match Laravel's URL precedence, including query-string timeouts.
             $smtp = (new ConfigurationUrlParser)->parseConfiguration(config('mail.mailers.smtp', []));
+            $timeout = $smtp['timeout'] ?? null;
 
             return config('mail.default') === 'smtp'
                 && ($smtp['driver'] ?? $smtp['transport'] ?? null) === 'smtp'
                 && ! empty($smtp['host'])
                 && (int) ($smtp['port'] ?? 0) > 0
                 && filter_var(config('mail.from.address'), FILTER_VALIDATE_EMAIL) !== false
-                && (int) ($smtp['timeout'] ?? 0) >= 1
-                && (int) ($smtp['timeout'] ?? 0) < 30;
+                && is_numeric($timeout)
+                && is_finite((float) $timeout)
+                && (float) $timeout >= 1
+                && (float) $timeout < 30;
         } catch (Throwable) {
             return false;
         }
