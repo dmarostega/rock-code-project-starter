@@ -37,6 +37,10 @@ php artisan queue:work --sleep=3 --tries=3 --max-time=3600
 - Revise `failed_jobs`, identifique a causa e republique jobs somente depois de corrigir o problema.
 - Ajuste tentativas, timeout e filas por prioridade conforme as necessidades do produto. Não use `queue:listen` como processo definitivo de produção.
 
+### Alerta opcional de cadastro público
+
+Siga [REGISTRATION_ALERTS.md](REGISTRATION_ALERTS.md) para configuração SMTP, conexão/fila consumida, supervisão, timeout, retries, inspeção de pendências, recuperação explícita, pausa, troca de destinatário e rollback. O módulo nasce desligado/pausado; `registration-alerts enable` não reenvia pendências. Inclua `registration-alerts status` no acompanhamento operacional quando adotado.
+
 ## Scheduler
 
 O scheduler atual remove eventos de Growth conforme a retenção configurada. Execute-o a cada minuto pelo cron ou agendador equivalente:

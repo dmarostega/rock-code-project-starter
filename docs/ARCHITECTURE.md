@@ -32,6 +32,10 @@ Padrão recomendado:
 - Arquivos sensíveis nunca devem ficar em storage público. Mesmo quando o arquivo não é listado, a URL pode ser compartilhada, indexada ou adivinhada; o padrão seguro é usar disco privado e entregar acesso por endpoint autorizado ou URL temporária.
 - Em novos produtos, defina essa política no início do projeto: público para conteúdo aberto e privado para conteúdo restrito. A evolução futura de download protegido para discos privados pode ser tratada como pendência P1/P2.
 
+### Alerta interno de cadastro
+
+O módulo opcional de [alerta de cadastro público](REGISTRATION_ALERTS.md) integra somente `CreateNewUser`, com usuário e pendência na mesma transação, despacho após commit, job assíncrono e controle persistente de pausa/recuperação. Nasce desligado e não depende de Growth/GA4. O guia detalha as duas tabelas, concorrência SQLite, limites SMTP e remoção da integração na action.
+
 ## Remoção
 
 Cada módulo pode ser removido excluindo suas classes, migration, config, rotas e testes correspondentes. Não há dependência de negócio entre SEO, Growth e Media.
